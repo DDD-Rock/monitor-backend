@@ -44,6 +44,18 @@ mysql -u root -p autobuff_monitor < migrations/taunt_mode_authorization_migratio
 模式授权中单独勾选。登录、客户端授权查询及运行状态校验统一使用该权限，超级管理员
 沿用所有模式可用的规则。
 
+超级祈祷模式使用独立账号权限 `super_prayer`，普通账号默认关闭。升级已有数据库时，
+先执行以下迁移，再部署新版后端和网页；新建数据库已包含该字段，无需重复执行：
+
+```bash
+mysql -u root -p autobuff_monitor < migrations/super_prayer_mode_authorization_migration.sql
+```
+
+超级管理员在用户管理的模式授权中勾选“超级祈祷模式”后，客户端刷新授权显示入口；
+收回授权会隐藏入口并停止该模式。登录、客户端绑定/授权查询和运行状态检查共用此权限，
+WebSocket 接受 `super_prayer` 的开始与停止状态。Windows 本地账号 `wxw752` 的
+全模式例外继续保留在客户端。
+
 超级管理员只能直接在数据库中授予：
 
 ```sql

@@ -78,7 +78,7 @@ func TestUserModePermissions(t *testing.T) {
 	if got := strings.Join(regular.authorizedModes(), ","); got != "dead,live,temple" {
 		t.Fatalf("default modes = %q", got)
 	}
-	if regular.allows("monitor") || regular.allows("taunt") || !regular.allows("temple") || regular.allows("unknown") {
+	if regular.allows("monitor") || regular.allows("taunt") || regular.allows("super_prayer") || !regular.allows("temple") || regular.allows("unknown") {
 		t.Fatal("regular mode permission check is incorrect")
 	}
 	regular.Taunt = 1
@@ -89,8 +89,16 @@ func TestUserModePermissions(t *testing.T) {
 	if got := strings.Join(regular.authorizedModes(), ","); got != "dead,live,temple" || regular.allows("taunt") {
 		t.Fatalf("taunt revocation was not applied: %q", got)
 	}
+	regular.SuperPrayer = 1
+	if got := strings.Join(regular.authorizedModes(), ","); got != "dead,live,temple,super_prayer" || !regular.allows("super_prayer") || regular.allows("taunt") {
+		t.Fatalf("independent super prayer grant was not applied: %q", got)
+	}
+	regular.SuperPrayer = 0
+	if got := strings.Join(regular.authorizedModes(), ","); got != "dead,live,temple" || regular.allows("super_prayer") {
+		t.Fatalf("super prayer revocation was not applied: %q", got)
+	}
 	admin := userModePermissions{IsSuperAdmin: 1}
-	if got := strings.Join(admin.authorizedModes(), ","); got != "dead,live,temple,follow_heal,monitor,emulator,taunt" || !admin.allows("monitor") || !admin.allows("follow_heal") || !admin.allows("emulator") || !admin.allows("taunt") {
+	if got := strings.Join(admin.authorizedModes(), ","); got != "dead,live,temple,follow_heal,monitor,emulator,taunt,super_prayer" || !admin.allows("monitor") || !admin.allows("follow_heal") || !admin.allows("emulator") || !admin.allows("taunt") || !admin.allows("super_prayer") {
 		t.Fatal("super admin should have all modes")
 	}
 	if !(userModePermissions{Emulator: 1}).allows("emulator") {

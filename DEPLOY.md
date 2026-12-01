@@ -62,6 +62,16 @@ mysql -u root -p autobuff_monitor < migrations/taunt_mode_authorization_migratio
 超级管理员在网页用户管理中勾选“挑衅模式”。全新安装已包含在 `monitor_schema.sql`，
 不应重复执行该迁移。
 
+超级祈祷模式账号授权升级同样需要先迁移已有数据库，再发布后端和网页：
+
+```bash
+mysql -u root -p autobuff_monitor < migrations/super_prayer_mode_authorization_migration.sql
+```
+
+`super_prayer_mode_enabled` 默认为 `0`，不改变其他模式的授权。超级管理员在用户管理中
+单独勾选“超级祈祷模式”后，普通账号才获得该模式。新建数据库的 `monitor_schema.sql`
+已包含该字段，不应重复执行这份增量迁移。
+
 挂绳组队运行状态改为内存管理后，部署新版后端再删除旧运行状态表：
 
 ```bash

@@ -158,6 +158,17 @@ func TestValidateEnvelopeAcceptsTauntClientState(t *testing.T) {
 	}
 }
 
+func TestValidateEnvelopeAcceptsSuperPrayerClientState(t *testing.T) {
+	for _, message := range []string{
+		`{"type":"client_state","sequence":1,"payload":{"mode":"super_prayer","running":true}}`,
+		`{"type":"client_state","sequence":2,"payload":{"mode":"super_prayer","running":false}}`,
+	} {
+		if _, err := ValidateEnvelope([]byte(message)); err != nil {
+			t.Fatalf("expected super prayer client state to remain connected, got %v", err)
+		}
+	}
+}
+
 func TestValidateEnvelopeRejectsUnknownClientMode(t *testing.T) {
 	message := []byte(`{"type":"client_state","sequence":1,"payload":{"mode":"unknown","running":true}}`)
 	if _, err := ValidateEnvelope(message); err == nil {

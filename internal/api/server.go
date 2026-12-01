@@ -313,11 +313,11 @@ func (s *Server) respondWithAccessToken(w http.ResponseWriter, userID int64, use
 	_ = s.db.QueryRow(
 		`SELECT nickname, is_super_admin, dead_mode_enabled, live_mode_enabled,
 		        temple_mode_enabled, follow_heal_mode_enabled, monitor_mode_enabled,
-		        emulator_mode_enabled, taunt_mode_enabled
+		        emulator_mode_enabled, taunt_mode_enabled, super_prayer_mode_enabled
 		 FROM users WHERE id = ?`, userID,
 	).Scan(
 		&nickname, &permissions.IsSuperAdmin, &permissions.Dead, &permissions.Live,
-		&permissions.Temple, &permissions.FollowHeal, &permissions.Monitor, &permissions.Emulator, &permissions.Taunt,
+		&permissions.Temple, &permissions.FollowHeal, &permissions.Monitor, &permissions.Emulator, &permissions.Taunt, &permissions.SuperPrayer,
 	)
 	writeJSON(w, status, map[string]any{
 		"accessToken": token,
@@ -638,6 +638,13 @@ func (s *Server) handleDeviceWebSocket(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if envelope.Type == protocol.TypeClientState {
+				// Account grants can change while this connection stays open.
+				permissions, err = s.loadUserModePermissions(r.Context(), user.ID)
+				if err != nil {
+					s.logger.Error("reload device mode permissions failed", "error", err)
+					_ = connection.Close(websocket.StatusInternalError, "mode authorization unavailable")
+					return
+				}
 				var state protocol.ClientStatePayload
 				if json.Unmarshal(envelope.Payload, &state) == nil && !permissions.allows(state.Mode) {
 					state.Running = false
